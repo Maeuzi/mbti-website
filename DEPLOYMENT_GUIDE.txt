@@ -1,0 +1,120 @@
+═══════════════════════════════════════════════════════════════
+    SIMPLE DEPLOYMENT GUIDE - MBTI Website on Render
+═══════════════════════════════════════════════════════════════
+
+✅ ALL FILES ARE READY! Just follow these 6 simple steps:
+
+───────────────────────────────────────────────────────────────
+STEP 1: INSTALL GIT (if you don't have it)
+───────────────────────────────────────────────────────────────
+1. Go to: https://git-scm.com/download/win
+2. Download and install
+3. Use all default options
+
+
+───────────────────────────────────────────────────────────────
+STEP 2: CREATE GITHUB ACCOUNT
+───────────────────────────────────────────────────────────────
+1. Go to: https://github.com
+2. Click "Sign up"
+3. Create account and verify email
+
+
+───────────────────────────────────────────────────────────────
+STEP 3: CREATE NEW REPOSITORY ON GITHUB
+───────────────────────────────────────────────────────────────
+1. Click the "+" icon (top right) → "New repository"
+2. Repository name: mbti-website
+3. Choose "Public"
+4. DON'T check "Add a README"
+5. Click "Create repository"
+6. KEEP THIS PAGE OPEN!
+
+
+───────────────────────────────────────────────────────────────
+STEP 4: UPLOAD YOUR CODE
+───────────────────────────────────────────────────────────────
+1. Extract this ZIP file to Downloads
+2. Open PowerShell in the extracted folder:
+   - Go to the folder in File Explorer
+   - Shift + Right-click → "Open PowerShell window here"
+
+3. Run these commands ONE BY ONE:
+
+   git config --global user.name "Your Name"
+   git config --global user.email "your-email@example.com"
+
+   git init
+   git add .
+   git commit -m "Initial commit"
+
+4. Now go back to your GitHub page
+5. Find the section "…or push an existing repository"
+6. Copy the TWO commands (they look like):
+   
+   git remote add origin https://github.com/USERNAME/mbti-website.git
+   git branch -M main
+   
+7. Paste in PowerShell and press Enter
+8. Then run:
+
+   git push -u origin main
+
+9. If asked for password, you need a TOKEN (not your GitHub password):
+   - GitHub → Profile → Settings → Developer settings
+   - Personal access tokens → Tokens (classic)
+   - Generate new token (classic)
+   - Check "repo" → Generate token
+   - COPY THE TOKEN and use it as password
+
+
+───────────────────────────────────────────────────────────────
+STEP 5: DEPLOY ON RENDER
+───────────────────────────────────────────────────────────────
+1. Go to: https://render.com
+2. Click "Get Started"
+3. Sign up with GitHub
+4. Click "New +" → "Web Service"
+5. Find your "mbti-website" repository → Click "Connect"
+
+6. Fill in these EXACT values:
+
+   Name: mbti-website
+   Runtime: Python 3
+   Build Command: ./build.sh
+   Start Command: gunicorn mbti_project.wsgi:application
+   Instance Type: Free
+
+7. Click "Advanced" → Add Environment Variable:
+   Key: PYTHON_VERSION
+   Value: 3.12.0
+
+8. Click "Create Web Service"
+
+
+───────────────────────────────────────────────────────────────
+STEP 6: WAIT & ENJOY!
+───────────────────────────────────────────────────────────────
+1. Wait 5-10 minutes for build to complete
+2. You'll see "Your service is live 🎉"
+3. Click the URL at the top (looks like: mbti-website-xxxx.onrender.com)
+4. YOUR WEBSITE IS LIVE! 🚀
+
+───────────────────────────────────────────────────────────────
+
+📌 IMPORTANT NOTES:
+- Free tier sleeps after 15 min of inactivity
+- First visit after sleep takes 30-60 seconds to wake up
+- This is normal for free hosting!
+
+📌 TO UPDATE YOUR SITE LATER:
+1. Make changes to files
+2. In PowerShell:
+   git add .
+   git commit -m "Updated site"
+   git push
+3. Render will auto-deploy!
+
+═══════════════════════════════════════════════════════════════
+Need help? The files are configured and ready to deploy!
+═══════════════════════════════════════════════════════════════

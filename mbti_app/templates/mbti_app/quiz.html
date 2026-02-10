@@ -1,0 +1,214 @@
+{% extends 'mbti_app/base.html' %}
+
+{% block title %}MBTI Quiz{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+    
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+    
+    .question-card {
+        background: #f8f9fa;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+    
+    .question-card.active {
+        display: block;
+        animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .question-number {
+        color: #667eea;
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .question-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 1.5rem;
+    }
+    
+    .option {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .option:hover {
+        border-color: #667eea;
+        background: #f0f4ff;
+    }
+    
+    .option input[type="radio"] {
+        margin-right: 0.75rem;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+    
+    .option label {
+        cursor: pointer;
+        font-size: 1.1rem;
+    }
+    
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2rem;
+    }
+    
+    .name-input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .name-input:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>MBTI Personality Test</h2>
+    <p>Answer all questions honestly. There are no right or wrong answers!</p>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+    
+    <form method="POST" action="{% url 'calculate' %}" id="quizForm">
+        {% csrf_token %}
+        
+        <div class="question-card active" data-question="0">
+            <div class="question-number">Before we start...</div>
+            <div class="question-text">What's your name? (Optional)</div>
+            <input type="text" name="name" class="name-input" placeholder="Enter your name">
+            <div class="navigation-buttons">
+                <div></div>
+                <button type="button" class="btn" onclick="nextQuestion()">Start Test →</button>
+            </div>
+        </div>
+        
+        {% for question in questions %}
+        <div class="question-card" data-question="{{ forloop.counter }}">
+            <div class="question-number">Question {{ forloop.counter }} of {{ questions|length }}</div>
+            <div class="question-text">{{ question.text }}</div>
+            
+            {% for option in question.options %}
+            <div class="option">
+                <input type="radio" 
+                       name="q{{ question.id }}" 
+                       id="q{{ question.id }}_{{ forloop.counter }}" 
+                       value="{{ option.value }}"
+                       required>
+                <label for="q{{ question.id }}_{{ forloop.counter }}">{{ option.text }}</label>
+            </div>
+            {% endfor %}
+            
+            <div class="navigation-buttons">
+                <button type="button" class="btn btn-secondary" onclick="prevQuestion()">← Previous</button>
+                {% if forloop.last %}
+                <button type="submit" class="btn">Get Results! 🎉</button>
+                {% else %}
+                <button type="button" class="btn" onclick="nextQuestion()">Next →</button>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentQuestion = 0;
+    const totalQuestions = {{ questions|length }};
+    
+    function showQuestion(index) {
+        const cards = document.querySelectorAll('.question-card');
+        cards.forEach((card, i) => {
+            card.classList.remove('active');
+            if (i === index) {
+                card.classList.add('active');
+            }
+        });
+        
+        // Update progress bar
+        const progress = (index / (totalQuestions + 1)) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function nextQuestion() {
+        if (currentQuestion < totalQuestions) {
+            // Check if current question is answered (skip for name input)
+            if (currentQuestion > 0) {
+                const currentCard = document.querySelector(`.question-card[data-question="${currentQuestion}"]`);
+                const radios = currentCard.querySelectorAll('input[type="radio"]');
+                let answered = false;
+                radios.forEach(radio => {
+                    if (radio.checked) answered = true;
+                });
+                
+                if (!answered) {
+                    alert('Please select an answer before continuing.');
+                    return;
+                }
+            }
+            
+            currentQuestion++;
+            showQuestion(currentQuestion);
+        }
+    }
+    
+    function prevQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            showQuestion(currentQuestion);
+        }
+    }
+    
+    // Prevent form submission on Enter key except on submit button
+    document.getElementById('quizForm').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && e.target.type !== 'submit') {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

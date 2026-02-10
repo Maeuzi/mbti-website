@@ -1,0 +1,188 @@
+{% extends 'mbti_app/base.html' %}
+
+{% block title %}Your MBTI Result - {{ result.mbti_type }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-header {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+    
+    .mbti-type {
+        font-size: 4rem;
+        font-weight: bold;
+        letter-spacing: 0.5rem;
+        margin: 1rem 0;
+    }
+    
+    .type-name {
+        font-size: 1.5rem;
+        opacity: 0.95;
+    }
+    
+    .dimension-bar {
+        margin: 1.5rem 0;
+    }
+    
+    .dimension-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    
+    .bar-container {
+        height: 30px;
+        background: #e0e0e0;
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        transition: width 1s ease;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    
+    .info-box {
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .info-box h3 {
+        margin-top: 0;
+    }
+    
+    .share-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-header">
+    {% if result.name %}
+    <h2>{{ result.name }}, your personality type is:</h2>
+    {% else %}
+    <h2>Your personality type is:</h2>
+    {% endif %}
+    <div class="mbti-type">{{ result.mbti_type }}</div>
+    <div class="type-name">{{ mbti_info.name }}</div>
+</div>
+
+<div class="card">
+    <h2>{{ mbti_info.description }}</h2>
+    
+    <div class="info-grid">
+        <div class="info-box">
+            <h3>💪 Key Strengths</h3>
+            <p>{{ mbti_info.strengths }}</p>
+        </div>
+        
+        <div class="info-box">
+            <h3>💼 Ideal Careers</h3>
+            <p>{{ mbti_info.careers }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Your Personality Dimensions</h2>
+    <p>Here's how you scored on each of the four MBTI dimensions:</p>
+    
+    <div class="dimension-bar">
+        <div class="dimension-label">
+            <span>Extroverted (E)</span>
+            <span>Introverted (I)</span>
+        </div>
+        <div class="bar-container">
+            <div class="bar-fill" style="width: {{ e_i_percent }}%"></div>
+        </div>
+        <p style="text-align: center; margin-top: 0.5rem; color: #666;">
+            You are <strong>{{ e_i_percent }}%</strong> towards {{ result.mbti_type.0 }}
+        </p>
+    </div>
+    
+    <div class="dimension-bar">
+        <div class="dimension-label">
+            <span>Sensing (S)</span>
+            <span>Intuitive (N)</span>
+        </div>
+        <div class="bar-container">
+            <div class="bar-fill" style="width: {{ s_n_percent }}%"></div>
+        </div>
+        <p style="text-align: center; margin-top: 0.5rem; color: #666;">
+            You are <strong>{{ s_n_percent }}%</strong> towards {{ result.mbti_type.1 }}
+        </p>
+    </div>
+    
+    <div class="dimension-bar">
+        <div class="dimension-label">
+            <span>Thinking (T)</span>
+            <span>Feeling (F)</span>
+        </div>
+        <div class="bar-container">
+            <div class="bar-fill" style="width: {{ t_f_percent }}%"></div>
+        </div>
+        <p style="text-align: center; margin-top: 0.5rem; color: #666;">
+            You are <strong>{{ t_f_percent }}%</strong> towards {{ result.mbti_type.2 }}
+        </p>
+    </div>
+    
+    <div class="dimension-bar">
+        <div class="dimension-label">
+            <span>Judging (J)</span>
+            <span>Perceiving (P)</span>
+        </div>
+        <div class="bar-container">
+            <div class="bar-fill" style="width: {{ j_p_percent }}%"></div>
+        </div>
+        <p style="text-align: center; margin-top: 0.5rem; color: #666;">
+            You are <strong>{{ j_p_percent }}%</strong> towards {{ result.mbti_type.3 }}
+        </p>
+    </div>
+</div>
+
+<div class="card" style="text-align: center;">
+    <h2>What's Next?</h2>
+    <div class="share-buttons">
+        <a href="{% url 'quiz' %}" class="btn">Take Test Again</a>
+        <a href="{% url 'stats' %}" class="btn btn-secondary">View Statistics</a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate the bars on load
+    window.addEventListener('load', function() {
+        const bars = document.querySelectorAll('.bar-fill');
+        bars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 100);
+        });
+    });
+</script>
+{% endblock %}

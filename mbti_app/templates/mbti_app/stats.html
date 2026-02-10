@@ -1,0 +1,145 @@
+{% extends 'mbti_app/base.html' %}
+
+{% block title %}MBTI Statistics{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 0.5rem 0;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .type-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .type-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .type-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+    
+    .recent-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .recent-item {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📊 Test Statistics</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Tests</div>
+            <div class="stat-number">{{ total_tests }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">Unique Types</div>
+            <div class="stat-number">{{ type_counts|length }}</div>
+        </div>
+        
+        {% if type_counts %}
+        <div class="stat-card">
+            <div class="stat-label">Most Common</div>
+            <div class="stat-number" style="font-size: 1.5rem;">
+                {% for type, count in type_counts.items %}
+                    {% if forloop.first %}{{ type }}{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if type_counts %}
+<div class="card">
+    <h2>Personality Type Distribution</h2>
+    <ul class="type-list">
+        {% for type, count in type_counts.items %}
+        <li class="type-item">
+            <div>
+                <span class="type-badge">{{ type }}</span>
+            </div>
+            <div>
+                <strong>{{ count }}</strong> test{{ count|pluralize }} 
+                ({{ count|floatformat:0 }}%)
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if recent_results %}
+<div class="card">
+    <h2>Recent Test Results</h2>
+    <ul class="recent-list">
+        {% for result in recent_results %}
+        <li class="recent-item">
+            <div>
+                <strong>{{ result.name|default:"Anonymous" }}</strong>
+                <br>
+                <small style="color: #666;">{{ result.created_at|date:"M d, Y - g:i A" }}</small>
+            </div>
+            <div>
+                <span class="type-badge">{{ result.mbti_type }}</span>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="card" style="text-align: center;">
+    <a href="{% url 'quiz' %}" class="btn">Take the Test</a>
+    <a href="{% url 'home' %}" class="btn btn-secondary">Back to Home</a>
+</div>
+{% endblock %}

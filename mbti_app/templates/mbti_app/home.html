@@ -1,0 +1,70 @@
+{% extends 'mbti_app/base.html' %}
+
+{% block title %}MBTI Personality Test - Home{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center;">
+    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Discover Your Personality Type</h2>
+    <p style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;">
+        Take our quick 12-question test to find out your Myers-Briggs Type Indicator (MBTI) personality type!
+    </p>
+    
+    <div style="margin: 2rem 0;">
+        <svg width="200" height="200" viewBox="0 0 200 200" style="display: inline-block;">
+            <circle cx="100" cy="100" r="90" fill="#667eea" opacity="0.1"/>
+            <circle cx="100" cy="100" r="70" fill="#764ba2" opacity="0.1"/>
+            <circle cx="100" cy="100" r="50" fill="#667eea" opacity="0.2"/>
+            <text x="100" y="110" text-anchor="middle" font-size="60" fill="#667eea">?</text>
+        </svg>
+    </div>
+    
+    <a href="{% url 'quiz' %}" class="btn" style="font-size: 1.2rem; padding: 1.2rem 3rem;">
+        Start the Test 🚀
+    </a>
+</div>
+
+<div class="card">
+    <h2>What is MBTI?</h2>
+    <p>
+        The Myers-Briggs Type Indicator (MBTI) is a personality assessment that helps you understand 
+        yourself and how you interact with the world. It identifies your preferences across four dimensions:
+    </p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <h3>E vs I</h3>
+            <p><strong>Extroversion</strong> or <strong>Introversion</strong><br>
+            Where you get your energy from</p>
+        </div>
+        
+        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <h3>S vs N</h3>
+            <p><strong>Sensing</strong> or <strong>Intuition</strong><br>
+            How you take in information</p>
+        </div>
+        
+        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <h3>T vs F</h3>
+            <p><strong>Thinking</strong> or <strong>Feeling</strong><br>
+            How you make decisions</p>
+        </div>
+        
+        <div style="padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <h3>J vs P</h3>
+            <p><strong>Judging</strong> or <strong>Perceiving</strong><br>
+            How you approach life</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Why Take This Test?</h2>
+    <ul style="list-style-position: inside; line-height: 2;">
+        <li>✨ Better understand your strengths and preferences</li>
+        <li>🎯 Discover ideal career paths for your personality</li>
+        <li>🤝 Improve your relationships and communication</li>
+        <li>📈 Make decisions aligned with your natural tendencies</li>
+        <li>🌟 Learn how you're uniquely wired to see the world</li>
+    </ul>
+</div>
+{% endblock %}
